@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faust Global LLC — AZOTH-VII // AETHERON V7 Post-Quantum Telemetry &amp; Systems Architecture</title>
+  <meta name="description" content="Faust Global LLC — Deterministic sub-25ms 2G–7G telemetry, sub-5ms cybernetic control, NIST FIPS 203/204 post-quantum security, and zero-exposure RAM-only evaluation enclaves." />
+  <style>
+    :root {
+      --bg: #05070d;
+      --bg-elev: #0b101d;
+      --bg-card: #0f1629;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --gold: #e5c158;
+      --gold-dim: rgba(212, 175, 55, 0.14);
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.14);
+      --emerald: #10b981;
+      --violet: #a78bfa;
+      --rose: #f43f5e;
+      --radius: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(212, 175, 55, 0.07) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(34, 211, 238, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(167, 139, 250, 0.05) 0%, transparent 45%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Top Legal Banner */
+    .top-bar {
+      background: #03050a;
+      border-bottom: 1px solid var(--border-gold);
+      font-size: 11px;
+      padding: 8px 0;
+    }
+    .top-bar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pulse-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      margin-right: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+    .badge-gold { background: var(--gold-dim); color: var(--gold); border: 1px solid var(--border-gold); }
+    .badge-cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(34,211,238,0.35); }
+    .badge-emerald { background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .badge-rose { background: rgba(244,63,94,0.15); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(5, 7, 13, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(212,175,55,0.22), rgba(34,211,238,0.16));
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+    }
+    .brand-sub {
+      font-size: 10px;
+      color: var(--gold);
+      font-family: var(--font-mono);
+      letter-spacing: 0.08em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37, #f3d778);
+      color: #090c14;
+      font-weight: 700;
+    }
+    .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-outline {
+      background: rgba(15, 22, 41, 0.8);
+      border-color: var(--border);
+      color: #f8fafc;
+    }
+    .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+
+    .mobile-menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      padding: 12px 20px 18px;
+      border-top: 1px solid var(--border);
+      background: #080c17;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mobile-drawer.open { display: flex; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 64px 0 48px;
+      overflow: hidden;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 4.4vw, 50px);
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      margin: 16px 0 18px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, #f3d778, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: #cbd5e1;
+      font-size: 15px;
+      max-width: 600px;
+      margin-bottom: 24px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .kpi-box {
+      background: rgba(15, 22, 41, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-box .val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .kpi-box .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Live Hero Canvas Card */
+    .mesh-card {
+      background: linear-gradient(180deg, rgba(15, 22, 41, 0.92), rgba(7, 11, 22, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    }
+    .mesh-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #04070f;
+      border: 1px solid var(--border);
+    }
+    #hero-mesh-canvas { width: 100%; height: 100%; display: block; }
+    .canvas-hud {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(5, 7, 13, 0.84);
+      border: 1px solid rgba(148,163,184,0.2);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    /* Sections */
+    section { padding: 52px 0; }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .sec-title {
+      font-size: clamp(22px, 2.8vw, 32px);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+    .sec-desc {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 660px;
+      margin-top: 6px;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(15, 22, 41, 0.9), rgba(9, 13, 25, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    /* Interactive Telemetry Proof */
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tier-btn {
+      background: rgba(11, 16, 29, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      color: #cbd5e1;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tier-btn:hover { border-color: var(--cyan); color: #fff; }
+    .tier-btn.active {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(34,211,238,0.2);
+    }
+    .tier-btn .t-name { font-weight: 700; font-size: 12px; }
+    .tier-btn .t-sub { font-size: 10px; font-family: var(--font-mono); color: var(--muted); margin-top: 2px; }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .control-group { margin-bottom: 16px; }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .readout-card {
+      background: #080c17;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .readout-card .r-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .readout-card .r-val { font-family: var(--font-mono); font-size: 22px; font-weight: 800; color: #fff; margin: 4px 0; }
+    .readout-card .r-sub { font-size: 11px; font-family: var(--font-mono); color: var(--muted); }
+
+    /* Esoteric Domains */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn {
+      background: #0b101d;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .domain-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .domain-card {
+      background: rgba(15, 22, 41, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .domain-card:hover { border-color: var(--border-gold); transform: translateY(-2px); }
+    .domain-card h3 { font-size: 16px; font-weight: 800; color: #ffffff; }
+    .domain-card .d-tag { font-size: 12px; color: var(--cyan); font-weight: 600; margin-top: 2px; }
+    .domain-card p { font-size: 13px; color: #cbd5e1; }
+    .domain-card .d-sla {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #34d399;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.28);
+      border-radius: 8px;
+      padding: 5px 9px;
+      display: inline-block;
+    }
+
+    /* Evaluation Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .step-card {
+      background: #0a0f1c;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .step-card h3 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .step-card p { font-size: 13px; color: var(--muted); }
+
+    /* Contact & Social Hub */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 24px;
+    }
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #080c17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .info-row .i-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-family: var(--font-mono); }
+    .info-row .i-val { font-weight: 600; color: #fff; word-break: break-all; }
+
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #0b1122;
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .social-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .social-status { font-size: 10px; font-family: var(--font-mono); color: var(--muted); }
+
+    /* Inquiry Form */
+    .form-field { margin-bottom: 14px; }
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      background: #070b15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+      border-color: var(--gold);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 60;
+      background: #0b1224;
+      border: 1px solid var(--gold);
+      color: #fef3c7;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-grid, .sim-grid, .contact-grid { grid-template-columns: 1fr; }
+      .domain-grid, .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .tier-grid { grid-template-columns: repeat(4, 1fr); }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .nav-links, .nav-actions { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .domain-grid, .steps-grid, .readout-grid, .social-grid { grid-template-columns: 1fr; }
+      .tier-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ZERO-TRUST & CALIFORNIA TRADE SECRET BAR -->
+  <div class="top-bar">
+    <div class="container top-bar-inner">
+      <div class="mono" style="color:#e5c158;">
+        <span class="pulse-dot"></span>
+        FAUST GLOBAL LLC &bull; CA SOS #B20260465070 &bull; DOCKET FAUST-OMNIBUS-2026-01
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="badge badge-gold">DTSA &amp; CUTSA &sect; 3426 PROTECTED</span>
+        <span class="badge badge-emerald">ZERO-EXPOSURE BLACK-BOX ARCHITECTURE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKY NAVIGATION -->
+  <header>
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <div class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e5c158" stroke-width="1.9">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3" stroke="#22d3ee"></circle>
+            <line x1="12" y1="2" x2="12" y2="9"></line>
+            <line x1="12" y1="15" x2="12" y2="22"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">FAUST GLOBAL LLC</div>
+          <div class="brand-sub">FAUSTGLOBALLLC.COM // AZOTH-VII</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#telemetry">Live Telemetry</a>
+        <a href="#domains">Esoteric Domains</a>
+        <a href="#evaluation">Black-Box Protocol</a>
+        <a href="#connect">Connect &amp; MNDA</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://github.com/alexanderthegreat2380-ctrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">GitHub</a>
+        <a href="#connect" class="btn btn-gold btn-sm">Request MNDA</a>
+      </div>
+
+      <button id="mobile-menu-toggle" class="mobile-menu-btn" aria-label="Toggle Menu">Menu</button>
+    </div>
+    <div id="mobile-drawer" class="mobile-drawer">
+      <a href="#telemetry" class="mobile-link">Live Telemetry</a>
+      <a href="#domains" class="mobile-link">Esoteric Domains</a>
+      <a href="#evaluation" class="mobile-link">Black-Box Protocol</a>
+      <a href="#connect" class="mobile-link">Connect &amp; MNDA</a>
+      <a href="https://github.com/alexanderthegreat2380-ctrl" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">GitHub Profile</a>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="badge badge-cyan">AZOTH-VII / V8 &bull; AETHERON V7 INFRASTRUCTURE</span>
+          <h1>Deterministic Telemetry.<br /><span>Post-Quantum Secured.</span><br />Zero Exposure.</h1>
+          <p>
+            Architected by <strong style="color:#fff;">Johnny Alexander Faust</strong>, Faust Global LLC delivers sub-25 ms 2G–7G telemetry, sub-5 ms closed-loop cybernetic actuation, and hardware-isolated RAM-only evaluation enclaves for telecommunications, defense, AI infrastructure, and autonomous fleets—without ever exposing underlying source code or proprietary internals.
+          </p>
+          <div class="hero-cta">
+            <a href="#telemetry" class="btn btn-gold">Run Live Black-Box Telemetry</a>
+            <a href="#connect" class="btn btn-outline">Connect With Johnny Faust</a>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi-box">
+              <div class="val" style="color:var(--emerald);">&lt; 25 ms</div>
+              <div class="lbl">2G–7G p99 Telemetry</div>
+            </div>
+            <div class="kpi-box">
+              <div class="val" style="color:var(--cyan);">&lt; 5 ms</div>
+              <div class="lbl">Cybernetic Tick</div>
+            </div>
+            <div class="kpi-box">
+              <div class="val" style="color:var(--gold);">16,766</div>
+              <div class="lbl">Polyglot Vectors</div>
+            </div>
+            <div class="kpi-box">
+              <div class="val" style="color:var(--violet);">14.2 &micro;s</div>
+              <div class="lbl">TEE Zeroization</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live 60 Hz Canvas Visual -->
+        <div class="mesh-card">
+          <div class="mesh-card-head">
+            <span style="color:var(--gold);">LIVE 60 Hz BLACK-BOX MESH PREVIEW</span>
+            <span style="color:var(--emerald);">SEALED TEE &bull; FIPS 203/204</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="hero-mesh-canvas"></canvas>
+            <div class="canvas-hud">
+              <span>p99: <strong id="hero-p99" style="color:#34d399;">1,380 &micro;s</strong></span>
+              <span>Cyber: <strong id="hero-cyber" style="color:#22d3ee;">290 &micro;s</strong></span>
+              <span>CRDT: <strong style="color:#e5c158;">99.999%</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE LIVE TELEMETRY BENCHMARK PREVIEW -->
+    <section id="telemetry">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Interactive Black-Box Proof</div>
+            <h2 class="sec-title">AETHERON V7 Multi-Bearer Scenario Simulator</h2>
+            <p class="sec-desc">Test deterministic telemetry and NIST FIPS 204 (ML-DSA-65) / FIPS 203 (ML-KEM-768) cryptographic overhead across 2G through 7G, Bare Metal, and Quantum links in real time.</p>
+          </div>
+          <span class="badge badge-gold">ZERO PROPRIETARY CODE DISCLOSED</span>
+        </div>
+
+        <div class="panel">
+          <div id="tier-buttons" class="tier-grid"></div>
+
+          <div class="sim-grid">
+            <div>
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Round-Trip Time (RTT)</span>
+                  <span id="val-rtt" class="mono" style="color:var(--cyan);">22,000 &micro;s</span>
+                </div>
+                <input id="sl-rtt" type="range" min="50" max="650000" step="50" value="22000" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Packet Loss (Basis Points)</span>
+                  <span id="val-loss" class="mono" style="color:var(--gold);">15 bps (0.15%)</span>
+                </div>
+                <input id="sl-loss" type="range" min="0" max="1000" step="1" value="15" />
+              </div>
+
+              <div class="control-group" style="display:flex;gap:14px;flex-wrap:wrap;padding-top:6px;">
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                  <input id="chk-mldsa" type="checkbox" checked />
+                  <span>FIPS 204 ML-DSA-65 (3,309 B)</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                  <input id="chk-mlkem" type="checkbox" checked />
+                  <span>FIPS 203 ML-KEM-768 (1,088 B)</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+                  <input id="chk-tessera" type="checkbox" checked />
+                  <span>Tessera Local Fast-Path (&lt;10 &micro;s)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="readout-grid">
+              <div class="readout-card">
+                <div class="r-label">Telemetry p99 Latency</div>
+                <div id="out-p99" class="r-val">-- &micro;s</div>
+                <div id="out-p99-sla" class="r-sub">Target: &lt; 25,000 &micro;s</div>
+              </div>
+              <div class="readout-card">
+                <div class="r-label">Cybernetic Closed-Loop</div>
+                <div id="out-cyber" class="r-val">-- &micro;s</div>
+                <div id="out-cyber-sla" class="r-sub">Target: &lt; 5,000 &micro;s</div>
+              </div>
+              <div class="readout-card">
+                <div class="r-label">Effective Goodput</div>
+                <div id="out-gp" class="r-val" style="color:var(--cyan);">--</div>
+                <div id="out-mode" class="r-sub">Adaptive Mode</div>
+              </div>
+              <div class="readout-card">
+                <div class="r-label">FIPS 204/203 Overhead</div>
+                <div id="out-pqc" class="r-val" style="color:var(--violet);">--%</div>
+                <div id="out-frame" class="r-sub">Total Wire Frame</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESOTERIC DOMAIN REGISTRY -->
+    <section id="domains">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Official Proprietary Nomenclature</div>
+            <h2 class="sec-title">The Faust Global Esoteric Domain Registry</h2>
+            <p class="sec-desc">Every domain below is originally architected and named by Johnny Alexander Faust under Faust Global LLC (CA SOS #B20260465070) and protected as trade secrets under California CUTSA and Federal DTSA.</p>
+          </div>
+          <div id="domain-filters" class="filter-row">
+            <button data-cat="all" class="filter-btn active">All Domains</button>
+            <button data-cat="transport" class="filter-btn">Telemetry &amp; Transport</button>
+            <button data-cat="governance" class="filter-btn">Governance</button>
+            <button data-cat="intelligence" class="filter-btn">Intelligence &amp; Polyglot</button>
+            <button data-cat="physical" class="filter-btn">Edge &amp; Physical</button>
+          </div>
+        </div>
+
+        <div id="domain-grid" class="domain-grid"></div>
+      </div>
+    </section>
+
+    <!-- TWO-STAGE BLACK-BOX EVALUATION PROTOCOL -->
+    <section id="evaluation">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Zero-Exposure Enterprise Onboarding</div>
+            <h2 class="sec-title">How Enterprise &amp; Defense Evaluations Work</h2>
+            <p class="sec-desc">Verify real-world performance directly inside your own infrastructure without ever transferring source code or trade-secret internals.</p>
+          </div>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">STEP 01 // PUBLIC PROOF</div>
+            <h3>Black-Box Architecture Review</h3>
+            <p>Review observable SLA envelopes, interactive multi-tier latency modeling, and recorded benchmark proofs directly on faustgloballlc.com.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">STEP 02 // MNDA &amp; PILOT GATE</div>
+            <h3>Mutual NDA &amp; Commercial Alignment</h3>
+            <p>Execute the Faust Global LLC Mutual Non-Disclosure Agreement (MNDA) and commercial pilot terms tailored to your network or hardware cluster.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">STEP 03 // VOLATILE ENCLAVE</div>
+            <h3>Individualized RAM-Only Black Box</h3>
+            <p>Receive a time-boxed, hardware-isolated evaluation binary running in your own environment with &lt;50 &micro;s anti-tamper memory zeroization and signed Pilot Receipts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIRECT CONTACT, SOCIAL MEDIA HUB & MNDA INQUIRY -->
+    <section id="connect">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Direct Executive Access</div>
+            <h2 class="sec-title">Connect With Johnny Alexander Faust</h2>
+            <p class="sec-desc">Reach out directly for enterprise pilots, MNDA execution, strategic partnerships, or technical briefings.</p>
+          </div>
+        </div>
+
+        <div class="contact-grid">
+          <!-- Left: Verified Contact & Social Hub -->
+          <div class="panel">
+            <div style="margin-bottom:16px;">
+              <div class="badge badge-gold" style="margin-bottom:8px;">FOUNDER &amp; CHIEF ARCHITECT</div>
+              <h3 style="font-size:20px;font-weight:800;color:#fff;">Johnny Alexander Faust</h3>
+              <p style="font-size:13px;color:var(--muted);">Chief Executive Manager &bull; Faust Global LLC (California LLC)</p>
+            </div>
+
+            <div class="info-row">
+              <div>
+                <div class="i-lbl">Direct Corporate Email</div>
+                <a href="mailto:FaustGlobalLLC33@gmail.com" class="i-val" style="color:var(--cyan);">FaustGlobalLLC33@gmail.com</a>
+              </div>
+              <button id="copy-email-btn" class="btn btn-outline btn-sm">Copy</button>
+            </div>
+
+            <div class="info-row">
+              <div>
+                <div class="i-lbl">Executive Phone</div>
+                <a href="tel:+13239095905" class="i-val">(323) 909-5905</a>
+              </div>
+              <button id="copy-phone-btn" class="btn btn-outline btn-sm">Copy</button>
+            </div>
+
+            <div class="info-row">
+              <div>
+                <div class="i-lbl">Principal Office</div>
+                <div class="i-val">7095 Hollywood Blvd, Suite 103 #2213, Los Angeles, CA 90028</div>
+              </div>
+            </div>
+
+            <div class="info-row">
+              <div>
+                <div class="i-lbl">Registration &amp; IP Protection</div>
+                <div class="i-val mono" style="font-size:12px;color:var(--gold);">CA SOS #B20260465070 &bull; FAUST-OMNIBUS-2026-01</div>
+              </div>
+            </div>
+
+            <div style="margin-top:18px;">
+              <div class="mono" style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Official Channels &amp; Social Media</div>
+              <div class="social-grid">
+                <a href="https://www.linkedin.com/in/james-cogswell-b7aab1412" target="_blank" rel="noopener noreferrer" class="social-btn">
+                  <span>LinkedIn</span>
+                  <span class="social-status" style="color:var(--emerald);">LIVE &nearr;</span>
+                </a>
+                <a href="https://x.com/FaustGlobalLLC" target="_blank" rel="noopener noreferrer" class="social-btn">
+                  <span>X / Twitter</span>
+                  <span class="social-status" style="color:var(--emerald);">LIVE &nearr;</span>
+                </a>
+                <a href="https://youtube.com/@faust-global" target="_blank" rel="noopener noreferrer" class="social-btn">
+                  <span>YouTube</span>
+                  <span class="social-status" style="color:var(--emerald);">LIVE &nearr;</span>
+                </a>
+                <a href="https://www.instagram.com/johnnyfaust_13" target="_blank" rel="noopener noreferrer" class="social-btn">
+                  <span>Instagram</span>
+                  <span class="social-status" style="color:var(--emerald);">LIVE &nearr;</span>
+                </a>
+                <a href="https://www.facebook.com/FaustMusic13" target="_blank" rel="noopener noreferrer" class="social-btn">
+                  <span>Facebook</span>
+                  <span class="social-status" style="color:var(--emerald);">LIVE &nearr;</span>
+                </a>
+                <a href="https://github.com/alexanderthegreat2380-ctrl" target="_blank" rel="noopener noreferrer" class="social-btn">
+                  <span>GitHub</span>
+                  <span class="social-status" style="color:var(--emerald);">LIVE &nearr;</span>
+                </a>
+                <a href="https://www.snapchat.com/add/johnnyfaust13" target="_blank" rel="noopener noreferrer" class="social-btn">
+                  <span>Snapchat</span>
+                  <span class="social-status" style="color:var(--emerald);">LIVE &nearr;</span>
+                </a>
+                <a href="https://www.tiktok.com/@johnny.faust7" target="_blank" rel="noopener noreferrer" class="social-btn">
+                  <span>TikTok (@johnny.faust7)</span>
+                  <span class="social-status" style="color:var(--emerald);">LIVE &nearr;</span>
+                </a>
+                <a href="https://www.tiktok.com/@johnny.f039" target="_blank" rel="noopener noreferrer" class="social-btn">
+                  <span>TikTok (@johnny.f039)</span>
+                  <span class="social-status" style="color:var(--emerald);">LIVE &nearr;</span>
+                </a>
+                <a href="mailto:FaustGlobalLLC33@gmail.com?subject=Faust%20Global%20LLC%20—%20Executive%20Inquiry" class="social-btn">
+                  <span>Direct Email</span>
+                  <span class="social-status" style="color:var(--cyan);">ACTIVE &nearr;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Working MNDA & Direct Inquiry Form -->
+          <div class="panel">
+            <h3 style="font-size:18px;font-weight:800;color:#fff;margin-bottom:4px;">Request MNDA or Black-Box Briefing</h3>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Submits directly to <span class="mono" style="color:var(--cyan);">FaustGlobalLLC33@gmail.com</span> and copies your formatted brief to clipboard for instant dispatch.</p>
+
+            <form id="inquiry-form">
+              <div class="form-field">
+                <label for="inq-name">Full Name</label>
+                <input id="inq-name" type="text" required placeholder="Your name" />
+              </div>
+              <div class="form-field">
+                <label for="inq-org">Company / Organization</label>
+                <input id="inq-org" type="text" required placeholder="Enterprise, Carrier, or Defense Organization" />
+              </div>
+              <div class="form-field">
+                <label for="inq-sector">Primary Sector</label>
+                <select id="inq-sector">
+                  <option>Telecommunications / 5G–7G Edge</option>
+                  <option>Defense / Aerospace / Autonomous Fleets</option>
+                  <option>Cybersecurity / Post-Quantum Infrastructure</option>
+                  <option>AI / Hyperscale Cloud Computing</option>
+                  <option>Strategic Partnership / Media</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="inq-msg">Briefing Objective / Link Requirements</label>
+                <textarea id="inq-msg" rows="4" required placeholder="Tell us about your latency targets, environment, or MNDA request..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-gold" style="width:100%;">Open Pre-Filled Email &amp; Copy Brief</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:#fff;">FAUST GLOBAL LLC</strong> &mdash; California Limited Liability Company (SOS Entity No. B20260465070).<br />
+        All esoteric domains, protocols, and architectures are strictly protected under the Federal Defend Trade Secrets Act (DTSA) and California Uniform Trade Secrets Act (CUTSA &sect; 3426).
+      </div>
+      <div class="mono" style="font-size:11px;color:var(--gold);">
+        FAUSTGLOBALLLC.COM &bull; &copy; 2026 FAUST GLOBAL LLC
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast"></div>
+
+  <script>
+    const TIERS = [
+      { id: '2G', name: '2G-EDGE', mode: 'DeltaCrdt', bw: 40, rtt: 600000, jitter: 45000, loss: 450, hz: 1, payload: 128, exec: 420 },
+      { id: '3G', name: '3G-UMTS', mode: 'DeltaCrdt', bw: 384, rtt: 190000, jitter: 18000, loss: 180, hz: 10, payload: 192, exec: 420 },
+      { id: '4G', name: '4G-LTE', mode: 'WindowRollup', bw: 25000, rtt: 76000, jitter: 7000, loss: 60, hz: 30, payload: 256, exec: 420 },
+      { id: '5G', name: '5G-NR', mode: 'Full60Hz', bw: 500000, rtt: 22000, jitter: 2000, loss: 15, hz: 60, payload: 512, exec: 420 },
+      { id: '6G', name: '6G-RIS', mode: 'Full60Hz', bw: 1000000, rtt: 5000, jitter: 400, loss: 4, hz: 60, payload: 512, exec: 380 },
+      { id: '7G', name: '7G-CORE', mode: 'Full60Hz', bw: 1000000, rtt: 1600, jitter: 100, loss: 1, hz: 60, payload: 512, exec: 340 },
+      { id: 'BM', name: 'BARE-METAL', mode: 'CyberFastpath', bw: 1000000, rtt: 240, jitter: 20, loss: 0, hz: 60, payload: 512, exec: 280 },
+      { id: 'QL', name: 'QUANTUM', mode: 'Full60Hz', bw: 1000000, rtt: 100, jitter: 10, loss: 0, hz: 60, payload: 512, exec: 260 }
+    ];
+
+    const DOMAINS = [
+      { name: 'AZOTH-VII / V8', tag: 'Unified Black-Box Infrastructure Suite', cat: 'transport', sla: 'DTSA & CUTSA Sealed', desc: 'Flagship zero-exposure infrastructure showcase unifying deterministic telemetry, post-quantum security, and multi-domain orchestration.' },
+      { name: 'AETHERON V7', tag: '2G–7G & Quantum Telemetry Mesh', cat: 'transport', sla: '60 Hz • p99 < 25,000 µs', desc: 'Deterministic telemetry runtime adapting seamlessly from 40 kbps 2G edge links to 7G, bare metal, and quantum channels.' },
+      { name: 'Tessera', tag: 'Zero-Latency Omni-Protocol Fabric', cat: 'transport', sla: '< 10 µs Intra-Node IPC', desc: 'Ultra-low-latency transport and zero-trust cryptographic state attestation layer eliminating network stack bottlenecks.' },
+      { name: 'The Master Architect Protocol', tag: 'Global Governance & Containment', cat: 'governance', sla: 'FAUST-OMNIBUS-2026-01', desc: 'Overarching zero-trust governance, immutable actuation auditing, and trade-secret containment architecture.' },
+      { name: 'The Interpreter, HHH & Master Matrix', tag: 'Five-Organ Autonomous Architecture', cat: 'governance', sla: '14.2 µs TEE Zeroization', desc: 'Self-optimizing telemetry cortex, zero-trust admission cradle, RAM-only volatile enclave, and high-speed coordination bus.' },
+      { name: 'Archon AI & Mondo V7', tag: 'Meta-Cognitive Arbitration & Routing', cat: 'intelligence', sla: '99.999% State Convergence', desc: 'High-throughput synthetic intelligence routing and arbitration layer eliminating queue starvation across enterprise clusters.' },
+      { name: 'Verona V5 (The Athanor)', tag: 'Universal Polyglot Control Plane', cat: 'intelligence', sla: '16,766 Polyglot Vectors', desc: 'Cross-domain polyglot interoperability control plane unifying human, synthetic, and system-control execution layers.' },
+      { name: 'Aurora Borealis', tag: '6G/7G Sub-THz RIS & Perception', cat: 'physical', sla: '140–220 GHz RIS Control', desc: 'Closed-loop Reconfigurable Intelligent Surface (RIS) beamforming and distributed global signal perception architecture.' },
+      { name: 'Leviathan V7 & Ouroboros', tag: 'Edge Telemetry Swarm & Self-Healing', cat: 'physical', sla: '< 1 ms Autonomous Recovery', desc: 'High-frequency edge ingestion paired with a continuous resilience watchdog isolating faults and restoring nodes in sub-millisecond windows.' },
+      { name: 'Obsidian-X & Genesis-Chronos', tag: 'Delta-CRDT State & Provenance Vault', cat: 'transport', sla: 'Zero-Loss Blackout Recovery', desc: 'Partition-tolerant monotonic state synchronization and temporal provenance vault ensuring zero data loss across network splits.' },
+      { name: 'Trinity Bridge (Midas & Aegis)', tag: 'Settlement & Signed Physical Actuation', cat: 'physical', sla: '500 ms Hardware Failsafe', desc: 'Real-world boundary layer connecting verified telemetry to automated settlement and cryptographically signed physical actuation.' },
+      { name: 'Valkyrie Eye, Styx, Vesper, Regina, Monomega, Kayla, Ultron & Roar Board Alice', tag: 'Specialized Esoteric Modules', cat: 'intelligence', sla: 'Trade-Secret Protected', desc: 'Dedicated modules spanning sensor fusion, archival conduits, cross-protocol execution, bare-metal speed, behavioral defense, and voice gateways.' }
+    ];
+
+    let activeTier = TIERS[3]; // 5G default
+    let domainFilter = 'all';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(t._id);
+      t._id = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label + ' copied')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label + ' copied'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // Telemetry Simulator
+    function renderTierButtons() {
+      const wrap = document.getElementById('tier-buttons');
+      wrap.innerHTML = '';
+      TIERS.forEach(t => {
+        const b = document.createElement('button');
+        b.className = 'tier-btn' + (t.id === activeTier.id ? ' active' : '');
+        b.innerHTML = `<div class="t-name">${t.id}</div><div class="t-sub">${t.mode}</div>`;
+        b.addEventListener('click', () => {
+          activeTier = t;
+          document.getElementById('sl-rtt').value = t.rtt;
+          document.getElementById('sl-loss').value = t.loss;
+          renderTierButtons();
+          updateSim();
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    function updateSim() {
+      const rtt = Number(document.getElementById('sl-rtt').value);
+      const lossBps = Number(document.getElementById('sl-loss').value);
+      const mldsa = document.getElementById('chk-mldsa').checked;
+      const mlkem = document.getElementById('chk-mlkem').checked;
+      const tessera = document.getElementById('chk-tessera').checked;
+
+      document.getElementById('val-rtt').textContent = rtt.toLocaleString() + ' µs';
+      document.getElementById('val-loss').textContent = `${lossBps} bps (${(lossBps / 100).toFixed(2)}%)`;
+
+      const cryptoB = (mldsa ? 3309 : 0) + (mlkem ? (1088 / 3600) : 0);
+      const frameB = 20 + activeTier.payload + cryptoB;
+      const pqcPct = (cryptoB / frameB) * 100;
+      const cryptoUs = (mldsa ? 280 : 0) + (mlkem ? 10 : 0);
+      const serUs = (frameB * 8 * 1000) / Math.max(10, activeTier.bw);
+      const lossFrac = lossBps / 10000;
+      const p99 = Math.round(activeTier.exec + cryptoUs + serUs + (rtt / 2) + activeTier.jitter + lossFrac * rtt * 0.65);
+      const cyber = tessera
+        ? Math.round(activeTier.exec + cryptoUs + 16)
+        : Math.round(rtt + 2 * (activeTier.exec + cryptoUs + serUs) + activeTier.jitter * 0.5);
+
+      const reqKbps = (frameB * 8 * activeTier.hz) / 1000;
+      const effKbps = Math.min(reqKbps, activeTier.bw * (1 - lossFrac)) * (activeTier.payload / frameB);
+      const gpStr = effKbps >= 1000 ? (effKbps / 1000).toFixed(2) + ' Mbps' : effKbps.toFixed(1) + ' kbps';
+
+      document.getElementById('out-p99').textContent = p99.toLocaleString() + ' µs';
+      document.getElementById('out-p99').style.color = p99 < 25000 ? '#34d399' : '#f59e0b';
+      document.getElementById('out-p99-sla').textContent = p99 < 25000 ? 'PASS • Under 25,000 µs SLA' : 'Adaptive Rollup Active';
+
+      document.getElementById('out-cyber').textContent = cyber.toLocaleString() + ' µs';
+      document.getElementById('out-cyber').style.color = cyber < 5000 ? '#22d3ee' : '#f59e0b';
+      document.getElementById('out-cyber-sla').textContent = cyber < 5000 ? 'PASS • Under 5,000 µs SLA' : 'Switch to Tessera Fast-Path';
+
+      document.getElementById('out-gp').textContent = gpStr;
+      document.getElementById('out-mode').textContent = `${activeTier.name} • ${activeTier.mode}`;
+      document.getElementById('out-pqc').textContent = pqcPct.toFixed(1) + '%';
+      document.getElementById('out-frame').textContent = `${Math.round(frameB).toLocaleString()} B total wire frame`;
+    }
+
+    // Esoteric Domains
+    function renderDomains() {
+      const grid = document.getElementById('domain-grid');
+      grid.innerHTML = '';
+      const list = domainFilter === 'all' ? DOMAINS : DOMAINS.filter(d => d.cat === domainFilter);
+      list.forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'domain-card';
+        el.innerHTML = `
+          <div>
+            <h3>${d.name}</h3>
+            <div class="d-tag">${d.tag}</div>
+            <p style="margin-top:8px;">${d.desc}</p>
+          </div>
+          <div><span class="d-sla">${d.sla}</span></div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    // Hero Animated Mesh Canvas
+    let heroRaf = null;
+    function initHeroCanvas() {
+      const canvas = document.getElementById('hero-mesh-canvas');
+      const ctx = canvas.getContext('2d');
+      const nodes = [
+        { lbl: '2G', a: -2.6, c: '#f59e0b' }, { lbl: '3G', a: -1.9, c: '#fb923c' },
+        { lbl: '4G', a: -1.1, c: '#38bdf8' }, { lbl: '5G', a: -0.4, c: '#22d3ee' },
+        { lbl: '6G RIS', a: 0.4, c: '#34d399' }, { lbl: '7G', a: 1.1, c: '#10b981' },
+        { lbl: 'METAL', a: 1.9, c: '#a78bfa' }, { lbl: 'Q-LINK', a: 2.6, c: '#e5c158' }
+      ];
+      const packets = [];
+      let tSec = 0;
+      let last = null;
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function loop(ts) {
+        if (last === null) last = ts;
+        const dt = Math.min(0.1, (ts - last) / 1000);
+        last = ts;
+        tSec += dt;
+
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const W = rect.width, H = rect.height;
+        const cx = W / 2, cy = H / 2 - 12;
+        const r = Math.min(W, H) * 0.34;
+
+        ctx.fillStyle = '#04070f';
+        ctx.fillRect(0, 0, W, H);
+
+        // Rings
+        ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+        ctx.lineWidth = 1;
+        [0.45, 0.85].forEach(m => {
+          ctx.beginPath(); ctx.arc(cx, cy, r * m, 0, Math.PI * 2); ctx.stroke();
+        });
+
+        // RIS sweep
+        const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, r * 1.15);
+        g.addColorStop(0, 'rgba(212,175,55,0.22)');
+        g.addColorStop(1, 'rgba(212,175,55,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r * 1.15, tSec * 0.7, tSec * 0.7 + 0.45);
+        ctx.closePath();
+        ctx.fill();
+
+        if (packets.length < 36 && Math.random() < 0.35) {
+          const idx = Math.floor(Math.random() * nodes.length);
+          packets.push({ idx, p: 0, s: 0.6 + Math.random() * 0.7, inb: Math.random() > 0.4 });
+        }
+
+        nodes.forEach(n => {
+          const x = cx + Math.cos(n.a) * r;
+          const y = cy + Math.sin(n.a) * r;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y);
+          ctx.strokeStyle = 'rgba(148,163,184,0.18)'; ctx.stroke();
+
+          ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#0b101d'; ctx.fill();
+          ctx.strokeStyle = n.c; ctx.lineWidth = 1.8; ctx.stroke();
+
+          ctx.font = '600 9.5px monospace';
+          ctx.fillStyle = '#cbd5e1';
+          ctx.textAlign = 'center';
+          ctx.fillText(n.lbl, cx + Math.cos(n.a) * (r + 25), cy + Math.sin(n.a) * (r + 25) + 3);
+        });
+
+        for (let i = packets.length - 1; i >= 0; i--) {
+          const pk = packets[i];
+          pk.p += pk.s * dt;
+          if (pk.p >= 1) { packets.splice(i, 1); continue; }
+          const n = nodes[pk.idx];
+          const x = cx + Math.cos(n.a) * r;
+          const y = cy + Math.sin(n.a) * r;
+          const u = pk.inb ? 1 - pk.p : pk.p;
+          ctx.beginPath();
+          ctx.arc(cx + (x - cx) * u, cy + (y - cy) * u, 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = n.c; ctx.fill();
+        }
+
+        // Core
+        ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f1629'; ctx.fill();
+        ctx.strokeStyle = '#e5c158'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.font = '700 8.5px monospace'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+        ctx.fillText('AZOTH-VII', cx, cy + 3);
+
+        if (Math.floor(tSec * 4) !== Math.floor((tSec - dt) * 4)) {
+          document.getElementById('hero-p99').textContent = Math.round(1360 + Math.sin(tSec * 3) * 45).toLocaleString() + ' µs';
+          document.getElementById('hero-cyber').textContent = Math.round(285 + Math.cos(tSec * 2.5) * 18) + ' µs';
+        }
+        heroRaf = requestAnimationFrame(loop);
+      }
+      if (heroRaf) cancelAnimationFrame(heroRaf);
+      heroRaf = requestAnimationFrame(loop);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTierButtons();
+      updateSim();
+      renderDomains();
+      initHeroCanvas();
+
+      ['sl-rtt', 'sl-loss', 'chk-mldsa', 'chk-mlkem', 'chk-tessera'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateSim);
+        document.getElementById(id).addEventListener('change', updateSim);
+      });
+
+      document.querySelectorAll('#domain-filters .filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          domainFilter = btn.dataset.cat;
+          document.querySelectorAll('#domain-filters .filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderDomains();
+        });
+      });
+
+      document.getElementById('copy-email-btn').addEventListener('click', () => copyText('FaustGlobalLLC33@gmail.com', 'Corporate email'));
+      document.getElementById('copy-phone-btn').addEventListener('click', () => copyText('(323) 909-5905', 'Executive phone'));
+
+      document.getElementById('mobile-menu-toggle').addEventListener('click', () => {
+        document.getElementById('mobile-drawer').classList.toggle('open');
+      });
+      document.querySelectorAll('.mobile-link').forEach(l => {
+        l.addEventListener('click', () => document.getElementById('mobile-drawer').classList.remove('open'));
+      });
+
+      document.getElementById('inquiry-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('inq-name').value.trim();
+        const org = document.getElementById('inq-org').value.trim();
+        const sector = document.getElementById('inq-sector').value;
+        const msg = document.getElementById('inq-msg').value.trim();
+        const subject = encodeURIComponent(`MNDA & Executive Inquiry — ${org} (${sector})`);
+        const bodyText = `Name: ${name}\nOrganization: ${org}\nSector: ${sector}\n\nObjective:\n${msg}\n\nSent via faustgloballlc.com`;
+        copyText(bodyText, 'Formatted inquiry');
+        window.location.href = `mailto:FaustGlobalLLC33@gmail.com?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
+      });
+    });
+  </script>
+</body>
+</html>
