@@ -699,3 +699,41 @@ function loop(now) {
 
   const wholeSec = Math.floor(cycleElapsed);
   c
+<script>
+(function () {
+  const panel = document.createElement('div');
+  panel.id = 'nexus-diag-overlay';
+  panel.style.cssText = 'position:fixed;bottom:12px;left:12px;right:12px;max-height:140px;overflow:auto;z-index:99999;background:rgba(10,12,18,0.92);color:#ff6b6b;border:1px solid rgba(255,107,107,0.45);border-radius:8px;padding:8px 10px;font:11px/1.4 monospace;display:none;pointer-events:auto;';
+  document.addEventListener('DOMContentLoaded', () => document.body.appendChild(panel));
+
+  function report(msg) {
+    panel.style.display = 'block';
+    const line = document.createElement('div');
+    line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    panel.appendChild(line);
+  }
+
+  window.addEventListener('error', (e) => {
+    if (e.target && e.target !== window && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'LINK' || e.target.tagName === 'IMG')) {
+      report(`Asset failed (${e.target.tagName}): ${e.target.src || e.target.href}`);
+    } else {
+      report(`JS Error: ${e.message} @ ${e.lineno || 0}`);
+    }
+  }, true);
+
+  window.addEventListener('unhandledrejection', (e) => {
+    report(`Promise Rejection: ${e.reason && e.reason.message ? e.reason.message : e.reason}`);
+  });
+
+  // Ensure any canvas inside the globe container has non-zero dimensions and fallback styling
+  setInterval(() => {
+    document.querySelectorAll('canvas').forEach((c) => {
+      const rect = c.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) {
+        c.style.minWidth = '100%';
+        c.style.minHeight = '260px';
+      }
+    });
+  }, 1500);
+})();
+</script>
