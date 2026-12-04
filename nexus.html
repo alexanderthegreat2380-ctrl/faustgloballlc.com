@@ -737,3 +737,9 @@ function loop(now) {
   }, 1500);
 })();
 </script>
+ffmpeg -i faust_global_nexus_v7_commercial_45s_master.mp4 \
+       -i faust_global_nexus_v7_score_45s.wav \
+       -c:v libx264 -pix_fmt yuv420p -crf 18 \
+       -c:a aac -b:a 192k -shortest -movflags +faststart \
+       faust_global_nexus_v7_commercial_45s_final.mp4
+  
