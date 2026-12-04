@@ -1,1 +1,154 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faust Global LLC — Nexus Command &amp; Commercial</title>
+<style>
+  :root {
+    --bg: #05070d;
+    --card: #0f1629;
+    --border: rgba(148, 163, 184, 0.16);
+    --crimson: #e11d48;
+    --cyan: #22d3ee;
+    --gold: #e5c158;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 2rem;
+  }
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    background: rgba(225, 29, 72, 0.15); border: 1px solid var(--crimson);
+    color: #fda4af; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
+  }
+  h1 { font-size: 2rem; margin: 0.75rem 0; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); max-width: 680px; margin-bottom: 2rem; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem; margin-bottom: 2rem;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1.5rem;
+  }
+  .card h3 { color: var(--cyan); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+  .metric { font-size: 1.75rem; font-weight: 700; color: #fff; }
+  .panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1.75rem; margin-bottom: 2rem;
+  }
+  .panel h2 { font-size: 1.25rem; margin-bottom: 1rem; color: var(--gold); }
+  .btn {
+    display: inline-block; padding: 12px 24px; background: var(--crimson);
+    color: #fff; text-decoration: none; font-weight: 700; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem;
+  }
+  .btn-outline {
+    background: transparent; border: 1px solid var(--border); color: var(--text); margin-left: 0.75rem;
+  }
+  canvas { width: 100%; height: 220px; background: #070b14; border-radius: 6px; border: 1px solid var(--border); margin-top: 1rem; }
+  footer { border-top: 1px solid var(--border); padding-top: 1.5rem; color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <span class="badge">FAUST GLOBAL LLC // NEXUS COMMAND</span>
+    </div>
+    <a href="/" class="btn btn-outline">&larr; Back to AZOTH-VII</a>
+  </header>
+
+  <h1>Nexus Network Command &amp; Commercial Showcase</h1>
+  <p class="subtitle">Architected by Johnny Alexander Faust. Deterministic sub-25 ms 2G-to-7G telemetry mesh, post-quantum cryptographic envelopes (FIPS 203/204), and sovereign global infrastructure orchestration.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Mesh Synchronization</h3>
+      <div class="metric">60 Hz / 16.6 ms</div>
+      <p style="color:var(--muted);font-size:0.85rem;margin-top:0.4rem;">Zero-allocation WASI Preview 2 execution tick</p>
+    </div>
+    <div class="card">
+      <h3>Post-Quantum Security</h3>
+      <div class="metric">ML-DSA-65</div>
+      <p style="color:var(--muted);font-size:0.85rem;margin-top:0.4rem;">FIPS 203/204 verified wire signatures</p>
+    </div>
+    <div class="card">
+      <h3>State Convergence</h3>
+      <div class="metric">99.999%</div>
+      <p style="color:var(--muted);font-size:0.85rem;margin-top:0.4rem;">Delta-CRDT partition recovery across edge nodes</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Live Global Nexus Mesh Telemetry</h2>
+    <p style="color:var(--muted);font-size:0.9rem;">Real-time simulated node propagation across global enterprise sectors.</p>
+    <canvas id="nexusCanvas"></canvas>
+  </div>
+
+  <div class="panel">
+    <h2>Enterprise Briefing &amp; Deployment</h2>
+    <p style="color:var(--muted);margin-bottom:1.25rem;">Request isolated black-box runtime evaluation or commercial licensing under Mutual Non-Disclosure Agreement (MNDA).</p>
+    <a href="mailto:FaustGlobalLLC33@gmail.com?subject=Nexus%20Command%20Enterprise%20Briefing" class="btn">Request Executive Briefing</a>
+  </div>
+
+  <footer>
+    &copy; 2026 Faust Global LLC &bull; 7095 Hollywood Blvd, Suite 103 #2213, Los Angeles, CA 90028 &bull; California SOS Entity No. B20260465070
+  </footer>
+</div>
+
+<script>
+const canvas = document.getElementById('nexusCanvas');
+const ctx = canvas.getContext('2d');
+function resize() {
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const nodes = Array.from({length: 18}, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  vx: (Math.random() - 0.5) * 0.8,
+  vy: (Math.random() - 0.5) * 0.8
+}));
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < nodes.length; i++) {
+    const a = nodes[i];
+    a.x += a.vx; a.y += a.vy;
+    if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
+    if (a.y < 0 || a.y > canvas.height) a.vy *= -1;
+    for (let j = i + 1; j < nodes.length; j++) {
+      const b = nodes[j];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dist < 140) {
+        ctx.strokeStyle = `rgba(34, 211, 238, ${1 - dist / 140})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+    ctx.fillStyle = '#e11d48';
+    ctx.beginPath(); ctx.arc(a.x, a.y, 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
