@@ -152,3 +152,550 @@ draw();
 </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faust Global LLC — Nexus Command &amp; 60s Live Planetary Mesh</title>
+<style>
+  :root {
+    --bg: #04060c;
+    --panel: rgba(11, 18, 34, 0.88);
+    --panel-solid: #0b1222;
+    --border: rgba(148, 163, 184, 0.18);
+    --crimson: #e11d48;
+    --crimson-glow: rgba(225, 29, 72, 0.35);
+    --cyan: #22d3ee;
+    --cyan-glow: rgba(34, 211, 238, 0.28);
+    --gold: #e5c158;
+    --emerald: #10b981;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 50% 18%, #0d1933 0%, var(--bg) 68%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 1.25rem 1rem 3rem;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 0.75rem; padding-bottom: 1rem; margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(225, 29, 72, 0.14); border: 1px solid var(--crimson);
+    color: #fda4af; font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--emerald); box-shadow: 0 0 10px var(--emerald);
+  }
+  .nav-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 9px 16px; border-radius: 4px; font-weight: 700;
+    font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: 1px solid transparent; cursor: pointer;
+    background: var(--crimson); color: #fff; transition: 0.15s ease;
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .btn-ghost {
+    background: rgba(15, 23, 42, 0.75); border-color: var(--border); color: var(--text);
+  }
+  .btn-cyan {
+    background: rgba(34, 211, 238, 0.14); border-color: var(--cyan); color: var(--cyan);
+  }
+  .hero-head { margin-bottom: 1.25rem; }
+  h1 {
+    font-size: clamp(1.5rem, 3.6vw, 2.35rem);
+    letter-spacing: -0.02em; color: #fff; margin-bottom: 0.35rem;
+  }
+  .sub { color: var(--muted); font-size: 0.92rem; max-width: 780px; }
+
+  .hud-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.85rem; margin-bottom: 1.25rem;
+  }
+  .hud-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.9rem 1rem;
+  }
+  .hud-label {
+    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); font-weight: 700;
+  }
+  .hud-val {
+    font-size: 1.35rem; font-weight: 800; color: #fff;
+    font-variant-numeric: tabular-nums; margin-top: 0.15rem;
+  }
+  .hud-sub { font-size: 0.75rem; color: var(--cyan); margin-top: 0.1rem; }
+
+  .stage-grid {
+    display: grid; grid-template-columns: 1.45fr 1fr; gap: 1rem; margin-bottom: 1.25rem;
+  }
+  @media (max-width: 860px) {
+    .stage-grid { grid-template-columns: 1fr; }
+  }
+  .globe-box {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem; position: relative;
+  }
+  .globe-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 0.5rem; margin-bottom: 0.65rem;
+  }
+  .globe-title {
+    font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .cycle-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  .timer-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem; padding: 5px 10px; border-radius: 4px;
+    background: #060a14; border: 1px solid var(--cyan); color: var(--cyan);
+  }
+  #globeCanvas {
+    width: 100%; height: 390px; display: block;
+    border-radius: 8px; background: #050913; border: 1px solid rgba(34, 211, 238, 0.2);
+    cursor: grab; touch-action: none;
+  }
+  #globeCanvas:active { cursor: grabbing; }
+  .globe-hint {
+    font-size: 0.75rem; color: var(--muted); margin-top: 0.55rem;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem;
+  }
+
+  .inspector {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.1rem; display: flex; flex-direction: column; gap: 0.85rem;
+  }
+  .inspector-head {
+    border-bottom: 1px solid var(--border); padding-bottom: 0.65rem;
+  }
+  .node-tag {
+    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--crimson); font-weight: 700;
+  }
+  .node-name { font-size: 1.2rem; font-weight: 800; color: #fff; margin-top: 0.1rem; }
+  .node-coords { font-family: ui-monospace, monospace; font-size: 0.76rem; color: var(--cyan); }
+  .kv-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;
+  }
+  .kv {
+    background: rgba(6, 10, 20, 0.78); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.65rem 0.75rem;
+  }
+  .kv span { display: block; font-size: 0.66rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.06em; }
+  .kv strong { font-size: 0.95rem; color: #fff; font-variant-numeric: tabular-nums; }
+  .node-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .pill-btn {
+    padding: 5px 9px; font-size: 0.72rem; border-radius: 4px;
+    background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+    color: var(--text); cursor: pointer; font-weight: 600;
+  }
+  .pill-btn.active {
+    border-color: var(--crimson); background: rgba(225, 29, 72, 0.22); color: #fff;
+  }
+  .log-box {
+    background: #050811; border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.65rem 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem; color: #cbd5e1; height: 112px; overflow-y: auto;
+  }
+  .log-line { margin-bottom: 0.25rem; }
+  .log-t { color: var(--cyan); }
+
+  footer {
+    margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.78rem; display: flex; flex-wrap: wrap;
+    justify-content: space-between; gap: 0.5rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand-pill"><span class="dot"></span> Faust Global LLC // Nexus Live 60s Mesh</div>
+    <div class="nav-actions">
+      <a href="index.html" class="btn btn-ghost">&larr; Main Site</a>
+      <button id="pulseBtn" class="btn btn-cyan" type="button">Fire Mesh Pulse</button>
+      <a href="mailto:FaustGlobalLLC33@gmail.com?subject=Nexus%20Command%20Briefing" class="btn">Executive Briefing</a>
+    </div>
+  </div>
+
+  <div class="hero-head">
+    <h1>Nexus Planetary Command &amp; Live 60-Second Telemetry Cycle</h1>
+    <p class="sub">Interactive 3D orbital node globe running a continuous 60-second live telemetry cycle across global edge relays. Drag the planet to rotate, click any node or selector pill to inspect routing telemetry, and trigger live mesh pulses.</p>
+  </div>
+
+  <div class="hud-strip">
+    <div class="hud-card">
+      <div class="hud-label">60s Cycle Clock</div>
+      <div class="hud-val" id="cycleClock">00 / 60s</div>
+      <div class="hud-sub" id="cyclePhase">Phase 1 · Edge Sweep</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Telemetry Cadence</div>
+      <div class="hud-val">60.0 Hz</div>
+      <div class="hud-sub">16.67 ms deterministic frame</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Active Relay Links</div>
+      <div class="hud-val" id="activeLinks">18</div>
+      <div class="hud-sub" id="rttReadout">Median RTT: 11.4 ms</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">PQC &amp; CRDT State</div>
+      <div class="hud-val">ML-DSA-65</div>
+      <div class="hud-sub">Convergence: 99.999%</div>
+    </div>
+  </div>
+
+  <div class="stage-grid">
+    <div class="globe-box">
+      <div class="globe-top">
+        <span class="globe-title">Interactive Planetary Mesh</span>
+        <div class="cycle-controls">
+          <span class="timer-badge" id="timerBadge">T+00s / 60s</span>
+          <button id="toggleCycleBtn" class="btn btn-ghost" style="padding:5px 10px;font-size:0.7rem;" type="button">Pause</button>
+          <button id="resetCycleBtn" class="btn btn-ghost" style="padding:5px 10px;font-size:0.7rem;" type="button">Reset 60s</button>
+        </div>
+      </div>
+      <canvas id="globeCanvas"></canvas>
+      <div class="globe-hint">
+        <span>Drag globe to rotate · Click any glowing node</span>
+        <span id="selectedCoordLabel">Selected: Los Angeles Nexus-01</span>
+      </div>
+    </div>
+
+    <div class="inspector">
+      <div class="inspector-head">
+        <div class="node-tag">Selected Planetary Node</div>
+        <div class="node-name" id="inspName">Los Angeles Nexus-01</div>
+        <div class="node-coords" id="inspCoords">34.0522° N, 118.2437° W · Tier-0 Hub</div>
+      </div>
+
+      <div class="node-pills" id="nodePills"></div>
+
+      <div class="kv-grid">
+        <div class="kv">
+          <span>Node Latency</span>
+          <strong id="inspLatency">9.8 ms</strong>
+        </div>
+        <div class="kv">
+          <span>Throughput</span>
+          <strong id="inspThroughput">48.2 Gbps</strong>
+        </div>
+        <div class="kv">
+          <span>Bearer Regime</span>
+          <strong id="inspBearer">5G-NR / RIS-6G</strong>
+        </div>
+        <div class="kv">
+          <span>Envelope Status</span>
+          <strong id="inspPqc">FIPS 203/204 LOCK</strong>
+        </div>
+      </div>
+
+      <div>
+        <div class="hud-label" style="margin-bottom:0.35rem;">Live 60s Telemetry Stream</div>
+        <div class="log-box" id="streamLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Faust Global LLC &bull; California SOS Entity No. B20260465070</span>
+    <span>7095 Hollywood Blvd, Suite 103 #2213, Los Angeles, CA 90028</span>
+  </footer>
+</div>
+
+<script>
+const NODES = [
+  { id: 'lax', name: 'Los Angeles Nexus-01', lat: 34.05, lon: -118.24, region: 'Tier-0 Hub', baseMs: 9.8, gbps: '48.2 Gbps', bearer: '5G-NR / RIS-6G' },
+  { id: 'nyc', name: 'New York East-02', lat: 40.71, lon: -74.01, region: 'Atlantic Relay', baseMs: 12.1, gbps: '52.6 Gbps', bearer: 'Fiber + 5G-SA' },
+  { id: 'lon', name: 'London Sovereign-03', lat: 51.51, lon: -0.13, region: 'EU Core', baseMs: 14.4, gbps: '44.9 Gbps', bearer: 'LEO / Subsea' },
+  { id: 'tyo', name: 'Tokyo Pacific-04', lat: 35.68, lon: 139.69, region: 'APAC Mesh', baseMs: 11.2, gbps: '61.0 Gbps', bearer: '6G RIS Testbed' },
+  { id: 'sin', name: 'Singapore Straits-05', lat: 1.35, lon: 103.82, region: 'Indo-Pacific', baseMs: 15.7, gbps: '39.4 Gbps', bearer: 'Multi-Bearer 4G/5G' },
+  { id: 'sao', name: 'Sao Paulo South-06', lat: -23.55, lon: -46.63, region: 'LATAM Node', baseMs: 18.3, gbps: '28.7 Gbps', bearer: '5G-NR / Sat-Relay' },
+  { id: 'fra', name: 'Frankfurt Delta-07', lat: 50.11, lon: 8.68, region: 'Central EU', baseMs: 13.0, gbps: '49.1 Gbps', bearer: 'Zero-Trust Edge' },
+  { id: 'syd', name: 'Sydney Tasman-08', lat: -33.87, lon: 151.21, region: 'Oceania Hub', baseMs: 16.5, gbps: '34.8 Gbps', bearer: '5G-NR / Subsea' }
+];
+
+const canvas = document.getElementById('globeCanvas');
+const ctx = canvas.getContext('2d');
+let selectedIdx = 0;
+let rotY = 0.65;
+let rotX = 0.24;
+let autoRotate = true;
+let cycleRunning = true;
+let cycleElapsed = 0; // 0 to 60 seconds
+let dragging = false;
+let lastX = 0, lastY = 0;
+let pulseWave = 0;
+let projectedNodes = [];
+
+const pillsEl = document.getElementById('nodePills');
+const logEl = document.getElementById('streamLog');
+
+function appendLog(msg) {
+  const sec = String(Math.floor(cycleElapsed) % 60).padStart(2, '0');
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = `<span class="log-t">[${sec}s]</span> ${msg}`;
+  logEl.prepend(line);
+  while (logEl.children.length > 24) logEl.removeChild(logEl.lastChild);
+}
+
+function selectNode(idx) {
+  selectedIdx = idx;
+  const n = NODES[idx];
+  document.querySelectorAll('.pill-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.getElementById('inspName').textContent = n.name;
+  document.getElementById('inspCoords').textContent =
+    `${Math.abs(n.lat).toFixed(2)}° ${n.lat >= 0 ? 'N' : 'S'}, ${Math.abs(n.lon).toFixed(2)}° ${n.lon >= 0 ? 'E' : 'W'} · ${n.region}`;
+  document.getElementById('inspBearer').textContent = n.bearer;
+  document.getElementById('inspThroughput').textContent = n.gbps;
+  document.getElementById('selectedCoordLabel').textContent = `Selected: ${n.name}`;
+  updateNodeMetrics();
+}
+
+function updateNodeMetrics() {
+  const n = NODES[selectedIdx];
+  const jitter = Math.sin(cycleElapsed * 1.9 + selectedIdx) * 1.4;
+  const ms = Math.max(4.2, n.baseMs + jitter).toFixed(1);
+  document.getElementById('inspLatency').textContent = `${ms} ms`;
+}
+
+NODES.forEach((n, i) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'pill-btn' + (i === 0 ? ' active' : '');
+  btn.textContent = n.name.split(' ')[0];
+  btn.addEventListener('click', () => {
+    selectNode(i);
+    appendLog(`Focused ${n.name} (${n.region})`);
+  });
+  pillsEl.appendChild(btn);
+});
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(240, Math.floor(rect.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function latLonTo3D(lat, lon, r) {
+  const phi = (90 - lat) * (Math.PI / 180);
+  const theta = (lon + 180) * (Math.PI / 180) + rotY;
+  let x = -r * Math.sin(phi) * Math.cos(theta);
+  let y = r * Math.cos(phi);
+  let z = r * Math.sin(phi) * Math.sin(theta);
+
+  const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+  const y2 = y * cosX - z * sinX;
+  const z2 = y * sinX + z * cosX;
+  return { x, y: y2, z: z2 };
+}
+
+function drawGlobe(w, h) {
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2;
+  const cy = h / 2;
+  const r = Math.min(w, h) * 0.36;
+
+  // Outer aura
+  const grad = ctx.createRadialGradient(cx, cy, r * 0.75, cx, cy, r * 1.28);
+  grad.addColorStop(0, 'rgba(34, 211, 238, 0.14)');
+  grad.addColorStop(0.6, 'rgba(225, 29, 72, 0.06)');
+  grad.addColorStop(1, 'rgba(5, 9, 19, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 1.28, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Sphere base
+  const sphereGrad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+  sphereGrad.addColorStop(0, '#162847');
+  sphereGrad.addColorStop(0.7, '#091224');
+  sphereGrad.addColorStop(1, '#040812');
+  ctx.fillStyle = sphereGrad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // Latitude & Longitude lines
+  ctx.lineWidth = 0.75;
+  for (let lat = -60; lat <= 60; lat += 30) {
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.beginPath();
+    let started = false;
+    for (let lon = -180; lon <= 180; lon += 10) {
+      const p = latLonTo3D(lat, lon, r);
+      if (p.z >= 0) {
+        const sx = cx + p.x, sy = cy - p.y;
+        if (!started) { ctx.moveTo(sx, sy); started = true; }
+        else ctx.lineTo(sx, sy);
+      } else {
+        started = false;
+      }
+    }
+    ctx.stroke();
+  }
+
+  for (let lon = -180; lon < 180; lon += 30) {
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.beginPath();
+    let started = false;
+    for (let lat = -90; lat <= 90; lat += 8) {
+      const p = latLonTo3D(lat, lon, r);
+      if (p.z >= 0) {
+        const sx = cx + p.x, sy = cy - p.y;
+        if (!started) { ctx.moveTo(sx, sy); started = true; }
+        else ctx.lineTo(sx, sy);
+      } else {
+        started = false;
+      }
+    }
+    ctx.stroke();
+  }
+
+  // Project nodes
+  projectedNodes = NODES.map((n, idx) => {
+    const p = latLonTo3D(n.lat, n.lon, r);
+    return { idx, node: n, sx: cx + p.x, sy: cy - p.y, z: p.z, front: p.z > -r * 0.12 };
+  });
+
+  // Mesh links between nodes
+  for (let i = 0; i < projectedNodes.length; i++) {
+    for (let j = i + 1; j < projectedNodes.length; j++) {
+      const a = projectedNodes[i], b = projectedNodes[j];
+      if (!a.front && !b.front) continue;
+      const isSelectedLink = (i === selectedIdx || j === selectedIdx);
+      ctx.strokeStyle = isSelectedLink
+        ? 'rgba(225, 29, 72, 0.65)'
+        : 'rgba(34, 211, 238, 0.22)';
+      ctx.lineWidth = isSelectedLink ? 1.8 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(a.sx, a.sy);
+      const mx = (a.sx + b.sx) / 2;
+      const my = (a.sy + b.sy) / 2 - 18;
+      ctx.quadraticCurveTo(mx, my, b.sx, b.sy);
+      ctx.stroke();
+    }
+  }
+
+  // Pulse ring on selected node
+  const sel = projectedNodes[selectedIdx];
+  if (sel && sel.front) {
+    const ringR = 8 + (pulseWave % 1) * 20;
+    ctx.strokeStyle = `rgba(225, 29, 72, ${1 - (pulseWave % 1)})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(sel.sx, sel.sy, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Draw nodes
+  projectedNodes.forEach(({ idx, node, sx, sy, front }) => {
+    const alpha = front ? 1 : 0.22;
+    const isSel = idx === selectedIdx;
+    ctx.fillStyle = isSel ? `rgba(225, 29, 72, ${alpha})` : `rgba(34, 211, 238, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, isSel ? 6.2 : 4.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (front) {
+      ctx.fillStyle = isSel ? '#ffffff' : 'rgba(226, 232, 240, 0.78)';
+      ctx.font = isSel ? '700 11px sans-serif' : '600 10px sans-serif';
+      ctx.fillText(node.name.split(' ')[0], sx + 8, sy + 3);
+    }
+  });
+}
+
+// Pointer controls for drag + click node
+canvas.addEventListener('pointerdown', (e) => {
+  dragging = true;
+  autoRotate = false;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  rotY += dx * 0.008;
+  rotX = Math.max(-1.1, Math.min(1.1, rotX + dy * 0.008));
+});
+
+canvas.addEventListener('pointerup', (e) => {
+  if (!dragging) return;
+  dragging = false;
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  let best = -1, bestDist = 22;
+  projectedNodes.forEach((p) => {
+    if (!p.front) return;
+    const d = Math.hypot(p.sx - x, p.sy - y);
+    if (d < bestDist) { bestDist = d; best = p.idx; }
+  });
+  if (best !== -1) {
+    selectNode(best);
+    appendLog(`Selected ${NODES[best].name} on globe`);
+  }
+});
+
+document.getElementById('toggleCycleBtn').addEventListener('click', (e) => {
+  cycleRunning = !cycleRunning;
+  autoRotate = cycleRunning;
+  e.target.textContent = cycleRunning ? 'Pause' : 'Resume';
+  appendLog(cycleRunning ? '60s telemetry cycle resumed' : '60s telemetry cycle paused');
+});
+
+document.getElementById('resetCycleBtn').addEventListener('click', () => {
+  cycleElapsed = 0;
+  selectNode(0);
+  appendLog('60s telemetry cycle reset to T+00s');
+});
+
+document.getElementById('pulseBtn').addEventListener('click', () => {
+  pulseWave += 0.35;
+  const n = NODES[selectedIdx];
+  appendLog(`Mesh pulse dispatched -> ${n.name} (${n.bearer})`);
+});
+
+let lastFrame = performance.now();
+let lastWholeSec = -1;
+
+function loop(now) {
+  const dt = Math.min(0.1, (now - lastFrame) / 1000);
+  lastFrame = now;
+
+  if (cycleRunning) {
+    cycleElapsed = (cycleElapsed + dt) % 60;
+    if (autoRotate) rotY += dt * 0.28;
+    pulseWave += dt * 1.4;
+  }
+
+  const wholeSec = Math.floor(cycleElapsed);
+  c
